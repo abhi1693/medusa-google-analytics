@@ -6,8 +6,8 @@
     "strict": true,
     "declaration": true,
     "skipLibCheck": true,
-    "rootDir": "src",
-    "outDir": ".medusa/server/src"
+    "rootDir": ".",
+    "outDir": ".medusa/server"
   },
   "include": ["src"]
 }

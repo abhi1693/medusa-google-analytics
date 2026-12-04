@@ -4,7 +4,9 @@ A backend plugin for Medusa 2.22.4 and 2.23.0 that sends ecommerce events using 
 
 ## Installation
 
-Install `@abhi1693/medusa-google-analytics` from this Git repository at a commit or tag. The compiled Medusa plugin is included. Register it in `medusa-config.ts` after loading your environment:
+Until the first public npm release, install the plugin from a reviewed Git commit or a locally packed tarball. Both include the compiled Medusa plugin. After the npm release, install it with `npm install @abhi1693/medusa-google-analytics`.
+
+Register the package in `medusa-config.ts` after loading your environment.
 
 ```ts
 import { ga4Plugins } from "@abhi1693/medusa-google-analytics"
@@ -22,6 +24,8 @@ Client identity is a pseudonym derived from the cart ID and secret. It connects 
 
 ## Development
 
-Run `npm install`, `npm run build` and `npm test`. Commit the regenerated `.medusa/server` files alongside source changes so a pinned Git dependency works without install scripts.
+Run `npm ci`, `npm run build` and `npm test`. Commit regenerated files under `.medusa/server` alongside source changes so pinned Git installations also work with install scripts disabled.
+
+To prepare a release, run `npm pack` from the plugin root. Its prepack step runs the Medusa plugin build and tests. Install the resulting tarball into a Medusa application to verify it. To release a reviewed version from the merged commit, publish those same bytes with `npm publish ./<archive>.tgz --access public`.
 
 See [Medusa plugins](https://docs.medusajs.com/learn/fundamentals/plugins) and [Google’s Measurement Protocol validation guide](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events).
