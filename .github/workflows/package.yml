@@ -1,0 +1,20 @@
+name: Check npm package
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: node:24.21.0-bookworm
+    env:
+      MEDUSA_DISABLE_TELEMETRY: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: npm ci --no-audit --no-fund
+      - run: npm pack --pack-destination /tmp
+      - name: Check the compiled files used by Git installations
+        run: test -z "$(git status --porcelain -- .medusa/server)"
