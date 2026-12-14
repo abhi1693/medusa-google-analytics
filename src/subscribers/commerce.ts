@@ -30,6 +30,7 @@ async function read<T>(
 
 async function track(scope: MedusaContainer, name: string, id: string) {
   const ga = scope.resolve<GoogleAnalytics>("googleAnalytics")
+  if (!ga.automatic) return
   if (name === "order.placed") {
     const order = await read<
       Basket & {

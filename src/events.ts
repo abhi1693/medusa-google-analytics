@@ -3,6 +3,10 @@ export type Line = {
   variant_id?: string
   product_id?: string
   quantity: number
+  item_name?: string
+  item_variant?: string
+  item_brand?: string
+  subtotal?: number
   unit_price: number
   total?: number
   tax_total?: number
@@ -36,6 +40,16 @@ export function commerceEvent(
 ) {
   const items = lines.map((line) => ({
     item_id: line.variant_id || line.product_id || line.id,
+    ...(line.item_name && { item_name: line.item_name }),
+    ...(line.item_variant && { item_variant: line.item_variant }),
+    ...(line.item_brand && { item_brand: line.item_brand }),
+    ...(line.subtotal != null && line.subtotal / line.quantity > price(line)
+      ? {
+          discount: Number(
+            (line.subtotal / line.quantity - price(line)).toFixed(6)
+          ),
+        }
+      : {}),
     price: price(line),
     quantity: Number(line.quantity),
   }))

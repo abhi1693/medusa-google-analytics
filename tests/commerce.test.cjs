@@ -118,3 +118,105 @@ test("debug only uses validation and surfaces rejected events", async (t) => {
   )
   assert.equal(http.mock.calls[0].arguments[0].pathname, "/debug/mp/collect")
 })
+
+test("explicit mode suppresses automatic events and sends only a consented purchase", async (t) => {
+  const http = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ validationMessages: [] })
+  )
+  const config = ga4Plugins(
+    { ...env, GA4_DEBUG: "true" },
+    { automatic: false }
+  )[0]
+  const ga = new GoogleAnalytics({}, config.options)
+  for (const name of [
+    "cart.created",
+    "cart.updated",
+    "payment.payment-session.created",
+    "order.placed",
+  ]) {
+    await commerce({
+      event: { name, data: { id: "fixture" } },
+      container: { resolve: () => ga },
+    })
+  }
+  await ga.send("cart", [{ name: "purchase", params: {} }])
+  const order = {
+    id: "order_1",
+    currency_code: "inr",
+    shipping: 15,
+    tax: 18,
+    items: [
+      {
+        id: "line",
+        variant_id: "variant_1",
+        item_name: "Fixture",
+        item_brand: "Test",
+        item_variant: "Pair",
+        quantity: 2,
+        subtotal: 120,
+        unit_price: 60,
+        total: 118,
+        tax_total: 18,
+      },
+    ],
+  }
+  const identity = { consent: true, client_id: "123.456", session_id: 12345 }
+  for (const invalid of [
+    { consent: false },
+    { client_id: "missing" },
+    { session_id: 0 },
+  ])
+    await assert.rejects(
+      ga.sendPurchase(order, { ...identity, ...invalid }),
+      /attribution/
+    )
+  await assert.rejects(
+    ga.sendPurchase({ ...order, items: [] }, identity),
+    /Invalid purchase/
+  )
+  await assert.rejects(
+    ga.sendPurchase({ ...order, items: [{}] }, identity),
+    /Invalid purchase item/
+  )
+  await assert.rejects(
+    new GoogleAnalytics({}, ga4Plugins(env)[0].options).sendPurchase(
+      order,
+      identity
+    ),
+    /automatic/
+  )
+  assert.equal(http.mock.calls.length, 0)
+  await ga.sendPurchase(order, identity)
+  assert.equal(http.mock.calls.length, 1)
+  const [url, init] = http.mock.calls[0].arguments
+  assert.equal(url.pathname, "/debug/mp/collect")
+  assert.deepEqual(JSON.parse(init.body), {
+    validation_behavior: "ENFORCE_RECOMMENDATIONS",
+    client_id: "123.456",
+    consent: { ad_user_data: "DENIED", ad_personalization: "DENIED" },
+    events: [
+      {
+        name: "purchase",
+        params: {
+          currency: "INR",
+          value: 100,
+          transaction_id: "order_1",
+          session_id: 12345,
+          tax: 18,
+          shipping: 15,
+          items: [
+            {
+              item_id: "variant_1",
+              item_name: "Fixture",
+              item_variant: "Pair",
+              item_brand: "Test",
+              quantity: 2,
+              price: 50,
+              discount: 10,
+            },
+          ],
+        },
+      },
+    ],
+  })
+})

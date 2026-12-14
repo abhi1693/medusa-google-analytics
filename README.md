@@ -29,3 +29,22 @@ Run `npm ci`, `npm run build` and `npm test`. Commit regenerated files under `.m
 To prepare a release, run `npm pack` from the plugin root. Its prepack step runs the Medusa plugin build and tests. Install the resulting tarball into a Medusa application to verify it. To release a reviewed version from the merged commit, publish those same bytes with `npm publish ./<archive>.tgz --access public`.
 
 See [Medusa plugins](https://docs.medusajs.com/learn/fundamentals/plugins) and [Google’s Measurement Protocol validation guide](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events).
+
+## Storefront-owned funnel
+
+For a browser that owns all cart and checkout events, register
+`ga4Plugins(process.env, { automatic: false })`. This disables all automatic
+commerce sends, including the default order placement send. Resolve
+`googleAnalytics` as the exported `GoogleAnalytics` type and call
+`sendPurchase(order, { consent: true, client_id, session_id })` from a
+capture-aware subscriber. Use the web tag's consented identifiers. The host
+is responsible for checking consent, ownership, collection status, locking
+and persisting delivery receipts. The transport denies advertising use and
+never substitutes a cart hash in explicit mode.
+
+Provide a `Purchase` with a stable order ID, currency, shipping excluding
+tax, tax, and 1–200 items with a catalog name, consistent ID, quantity and
+price. Supply line total and tax for the discounted net price, and subtotal
+for unit discount. Use `purchaseEvent(order)` to inspect the event before
+adding session attribution, without any HTTP call. Debug mode sends only to
+the validation endpoint and never populates reports.

@@ -3,6 +3,10 @@ export type Line = {
     variant_id?: string;
     product_id?: string;
     quantity: number;
+    item_name?: string;
+    item_variant?: string;
+    item_brand?: string;
+    subtotal?: number;
     unit_price: number;
     total?: number;
     tax_total?: number;
@@ -22,9 +26,13 @@ export declare function commerceEvent(name: string, basket: Basket, lines?: Line
         currency: string;
         value: number;
         items: {
-            item_id: string;
             price: number;
             quantity: number;
+            discount?: number | undefined;
+            item_brand?: string | undefined;
+            item_variant?: string | undefined;
+            item_name?: string | undefined;
+            item_id: string;
         }[];
     };
 };
@@ -44,9 +52,13 @@ export declare function cartEvents(basket: Basket, before: ReturnType<typeof sna
         currency: string;
         value: number;
         items: {
-            item_id: string;
             price: number;
             quantity: number;
+            discount?: number | undefined;
+            item_brand?: string | undefined;
+            item_variant?: string | undefined;
+            item_name?: string | undefined;
+            item_id: string;
         }[];
     };
 }[];
