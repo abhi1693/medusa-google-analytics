@@ -4,7 +4,7 @@ A backend plugin for Medusa 2.22.4 and 2.23.0 that sends ecommerce events using 
 
 ## Installation
 
-Until the first public npm release, install the plugin from a reviewed Git commit or a locally packed tarball. Both include the compiled Medusa plugin. After the npm release, install it with `npm install @abhi1693/medusa-google-analytics`.
+Install the compiled plugin with `npm install @abhi1693/medusa-google-analytics`.
 
 Register the package in `medusa-config.ts` after loading your environment.
 
@@ -26,7 +26,9 @@ Client identity is a pseudonym derived from the cart ID and secret. It connects 
 
 Run `npm ci`, `npm run build` and `npm test`. Commit regenerated files under `.medusa/server` alongside source changes so pinned Git installations also work with install scripts disabled.
 
-To prepare a release, run `npm pack` from the plugin root. Its prepack step runs the Medusa plugin build and tests. Install the resulting tarball into a Medusa application to verify it. To release a reviewed version from the merged commit, publish those same bytes with `npm publish ./<archive>.tgz --access public`.
+Prepare the release with Node 24.21.0 and npm 12.2.3. Run `npm ci` and `npm pack` from a clean checkout of the reviewed commit on `master`. The prepack step builds and tests the plugin, including discovery from a tarball. Attach the resulting `.tgz` to a GitHub release for the matching `vX.Y.Z` tag before publishing the release.
+
+The [publish workflow](.github/workflows/publish.yml) independently rebuilds the package and compares it with the release asset. Only the publish job can use the [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for the `npm-publish` environment. It rechecks the digest and publishes the verified archive with provenance. To retry a failed publication, run the workflow against the existing release tag.
 
 See [Medusa plugins](https://docs.medusajs.com/learn/fundamentals/plugins) and [Google’s Measurement Protocol validation guide](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events).
 

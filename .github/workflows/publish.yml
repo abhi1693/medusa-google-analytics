@@ -1,0 +1,85 @@
+name: Publish verified npm release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      archive: ${{ steps.package.outputs.archive }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+      - name: Check the release and its source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          test "$(node -p 'require("./package.json").name')" = '@abhi1693/medusa-google-analytics'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list -1 "$GITHUB_REF")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD origin/master
+          gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease,tagName |
+            jq -e --arg tag "$GITHUB_REF_NAME" '(.isDraft == false) and (.isPrerelease == false) and (.tagName == $tag)'
+      - name: Rebuild and test the package without publish credentials
+        env:
+          MEDUSA_DISABLE_TELEMETRY: 'true'
+        run: |
+          npm install --global --ignore-scripts npm@12.2.3
+          npm ci --no-audit --no-fund
+          npm pack --pack-destination "$RUNNER_TEMP"
+          test -z "$(git status --porcelain -- .medusa/server)"
+      - name: Verify the release archive byte for byte
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="abhi1693-medusa-google-analytics-${GITHUB_REF_NAME#v}.tgz"
+          gh release download "$GITHUB_REF_NAME" --pattern "$archive"
+          cmp "$RUNNER_TEMP/$archive" "$archive"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: verify
+    environment: npm-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+      - name: Recheck and publish the verified archive via npm trusted publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ needs.verify.outputs.archive }}
+          SHA256: ${{ needs.verify.outputs.sha256 }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$ARCHIVE"
+          echo "$SHA256  $ARCHIVE" | sha256sum --check
+          unset GH_TOKEN
+          npm publish "./$ARCHIVE" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
