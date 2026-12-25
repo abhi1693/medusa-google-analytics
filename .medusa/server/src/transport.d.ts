@@ -20,13 +20,13 @@ export declare function purchaseEvent(order: Purchase, sessionId?: number): {
         currency: string;
         value: number;
         items: {
+            item_id: string;
+            item_name?: string | undefined;
+            item_variant?: string | undefined;
+            item_brand?: string | undefined;
+            discount?: number | undefined;
             price: number;
             quantity: number;
-            discount?: number | undefined;
-            item_brand?: string | undefined;
-            item_variant?: string | undefined;
-            item_name?: string | undefined;
-            item_id: string;
         }[];
     };
 };

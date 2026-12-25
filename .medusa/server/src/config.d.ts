@@ -5,9 +5,9 @@ export declare function ga4Plugins(env: NodeJS.ProcessEnv, settings?: {
 }): {
     resolve: string;
     options: {
+        automatic?: boolean;
         measurementId: string;
         apiSecret: string;
         debug: boolean;
-        automatic?: boolean;
     };
 }[];
