@@ -1,6 +1,6 @@
 {
   "name": "@abhi1693/medusa-google-analytics",
-  "version": "0.0.4",
+  "version": "0.1.0",
   "description": "Server-side Google Analytics 4 ecommerce events for Medusa",
   "keywords": [
     "medusa-v2",
@@ -26,15 +26,25 @@
     "test": "node --test tests/*.test.cjs"
   },
   "peerDependencies": {
-    "@medusajs/framework": "2.22.4 || 2.23.0"
+    "@medusajs/framework": "^2.25.4"
   },
   "devDependencies": {
-    "@medusajs/cli": "2.22.4",
-    "@medusajs/framework": "2.22.4",
-    "@medusajs/medusa": "2.22.4",
-    "@swc/core": "1.16.22",
-    "@types/node": "24.19.2",
+    "@medusajs/cli": "2.25.5",
+    "@medusajs/framework": "2.25.5",
+    "@medusajs/medusa": "2.25.5",
+    "@swc/core": "1.16.32",
+    "@types/node": "24.19.5",
     "ts-node": "10.9.2",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2",
+    "@typescript/typescript6": "6.0.2"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.2.1"
+    },
+    "@rushstack/node-core-library": {
+      "ajv": "8.21.0",
+      "semver": "7.8.6"
+    }
   }
 }

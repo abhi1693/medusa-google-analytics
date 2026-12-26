@@ -1,10 +1,10 @@
 # Google Analytics 4 for Medusa
 
-A backend plugin for Medusa 2.22.4 and 2.23.0 that sends ecommerce events using the GA4 Measurement Protocol.
+A backend plugin for Medusa 2.25.4 or newer in the 2.x line that sends ecommerce events using the GA4 Measurement Protocol.
 
 ## Installation
 
-Install the compiled plugin with `npm install @abhi1693/medusa-google-analytics`.
+Install the compiled plugin with `npm install @abhi1693/medusa-google-analytics@0.1.0`. This release was tested with Medusa 2.25.5. Applications on Medusa versions earlier than 2.25.4 should stay on 0.0.4.
 
 Register the package in `medusa-config.ts` after loading your environment.
 
